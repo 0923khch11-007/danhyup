@@ -65,6 +65,7 @@ header p+p{margin-top:0}
 #q::placeholder{color:#66717e;font-weight:500}
 #q::-webkit-search-cancel-button{display:none}
 #clr{position:absolute;right:5px;top:5px;width:50px;height:50px;color:#4e5968;font-size:21px;font-weight:800}
+#tip{margin:9px 0 0;text-align:center;font-size:14.5px;line-height:1.4;color:#fff}
 [hidden]{display:none!important}
 
 main{padding-top:16px}
@@ -149,7 +150,7 @@ nav button[aria-current=page]{color:var(--blue);background:var(--bluebg)}
   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
   <input id="q" type="search" placeholder="연차, 제20조, 150만원" aria-label="단어, 조항번호, 금액으로 검색" autocomplete="off" enterkeyhint="search">
   <button id="clr" type="button" aria-label="검색어 지우기" hidden>✕</button>
-</div></div></div>
+</div><p id="tip">궁금한 단어 하나만 적어보세요</p></div></div>
 <main class="w" id="main"></main>
 <nav aria-label="메뉴">
   <button type="button" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8.5H4z"/><path d="M10 19.500v-5h4v5"/></svg>홈</button>
@@ -1294,7 +1295,7 @@ const ALIAS = {
 </script>
 <script>
 {
-const VER='2026.12.26-1';
+const VER='2026.12.26-2';
 const $=s=>document.querySelector(s), main=$('#main'), q=$('#q'), clr=$('#clr');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('danhyup_'+k))??d}catch(e){return d}};
@@ -1428,7 +1429,7 @@ addEventListener('popstate',e=>{
 try{history.scrollRestoration='manual'}catch(e){}
 function draw(top=true){if(top)keepY();paint();if(top)scrollTo(0,0);sync()}
 function paint(){
-  const s=q.value.trim();clr.hidden=!q.value;
+  const s=q.value.trim();clr.hidden=!q.value;$('#tip').hidden=!!s||view!=='home';
   main.innerHTML=(s?V.find:V[view])();
   document.querySelectorAll('nav button').forEach(b=>!s&&b.dataset.v===(view==='cat'?'home':view)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
 }
