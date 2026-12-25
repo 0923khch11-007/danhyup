@@ -64,6 +64,11 @@ header p{margin:3px 0 0;font-size:14px;line-height:1.4;white-space:nowrap}
 #q::placeholder{color:#66717e;font-weight:500}
 #q::-webkit-search-cancel-button{display:none}
 #clr{position:absolute;right:5px;top:5px;width:50px;height:50px;color:#4e5968;font-size:21px;font-weight:800}
+/* 홈에서만 큰 검색창 */
+.home #q{height:72px;font-size:22px;border-radius:21px;padding-left:63px}
+.home .box svg{left:19px;top:20px;width:32px;height:32px}
+.home #clr{top:11px}
+@media(max-width:345px){.home #q::placeholder{letter-spacing:-1.2px}}
 #tip{margin:9px 0 0;text-align:center;font-size:14.5px;line-height:1.4;color:#fff}
 [hidden]{display:none!important}
 
@@ -143,7 +148,7 @@ nav button[aria-current=page]{color:var(--blue);background:var(--bluebg)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(98px + var(--sab));z-index:40;background:#191f28;color:#fff;font-weight:700;font-size:15px;border-radius:99px;padding:10px 20px;white-space:nowrap;box-shadow:0 0 0 1px #4e5968}
 </style>
 </head>
-<body>
+<body class="home">
 <header><div class="w"><h1>단체협약</h1><p>코스모신소재 노동조합</p></div></header>
 <div class="bar"><div class="w"><div class="box">
   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -1294,7 +1299,7 @@ const ALIAS = {
 </script>
 <script>
 {
-const VER='2026.12.26-3';
+const VER='2026.12.26-4';
 const $=s=>document.querySelector(s), main=$('#main'), q=$('#q'), clr=$('#clr');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('danhyup_'+k))??d}catch(e){return d}};
@@ -1428,7 +1433,7 @@ addEventListener('popstate',e=>{
 try{history.scrollRestoration='manual'}catch(e){}
 function draw(top=true){if(top)keepY();paint();if(top)scrollTo(0,0);sync()}
 function paint(){
-  const s=q.value.trim();clr.hidden=!q.value;$('#tip').hidden=!!s||view!=='home';
+  const s=q.value.trim();clr.hidden=!q.value;const home=!s&&view==='home';$('#tip').hidden=!home;document.body.classList.toggle('home',home);
   main.innerHTML=(s?V.find:V[view])();
   document.querySelectorAll('nav button').forEach(b=>!s&&b.dataset.v===(view==='cat'?'home':view)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
 }
