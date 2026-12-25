@@ -53,9 +53,10 @@ button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:trans
 .w{max-width:760px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
 
 header{background:var(--head);color:#fff;padding-top:calc(16px + var(--sat))}
-header .w{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-h1{margin:0;font-size:32px;line-height:1.1;font-weight:900;letter-spacing:-1px}
-header p{margin:0;font-size:14px;line-height:1.4;text-align:right}
+header .w{text-align:center}
+h1{margin:0;font-size:32px;line-height:1.15;font-weight:900;letter-spacing:-1px;white-space:nowrap}
+header p{margin:3px 0 0;font-size:14px;line-height:1.4;white-space:nowrap}
+header p+p{margin-top:0}
 .bar{position:sticky;top:0;z-index:20;background:var(--head);padding-block:calc(12px + var(--sat)) 14px;margin-top:calc(-1px - var(--sat))}
 .box{position:relative}
 .box svg{position:absolute;left:15px;top:15px;width:22px;height:22px;fill:none;stroke:#1b64da;stroke-width:2.4;stroke-linecap:round}
@@ -137,7 +138,7 @@ nav button[aria-current=page]{color:var(--blue);background:var(--bluebg)}
 </style>
 </head>
 <body>
-<header><div class="w"><h1>단체협약</h1><p>코스모신소재 노동조합<br>2025.7.16 ~ 2027.7.15</p></div></header>
+<header><div class="w"><h1>단체협약</h1><p>(2025.7.16 ~ 2027.7.15)</p><p>코스모신소재 노동조합</p></div></header>
 <div class="bar"><div class="w"><div class="box">
   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
   <input id="q" type="search" placeholder="연차, 제20조, 150만원" aria-label="단어, 조항번호, 금액으로 검색" autocomplete="off" enterkeyhint="search">
@@ -1287,7 +1288,7 @@ const ALIAS = {
 </script>
 <script>
 {
-const VER='2026.12.25-3';
+const VER='2026.12.25-4';
 const $=s=>document.querySelector(s), main=$('#main'), q=$('#q'), clr=$('#clr');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('danhyup_'+k))??d}catch(e){return d}};
