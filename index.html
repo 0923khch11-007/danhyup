@@ -61,6 +61,7 @@ header p+p{margin-top:0}
 .box{position:relative}
 .box svg{position:absolute;left:17px;top:17px;width:26px;height:26px;fill:none;stroke:#1b64da;stroke-width:2.4;stroke-linecap:round}
 #q{width:100%;height:60px;border:0;border-radius:18px;background:#fff;color:#191f28;font-size:19px;font-weight:600;padding:0 58px 0 54px;-webkit-appearance:none;appearance:none}
+#q:placeholder-shown{padding-right:12px}
 #q::placeholder{color:#66717e;font-weight:500}
 #q::-webkit-search-cancel-button{display:none}
 #clr{position:absolute;right:5px;top:5px;width:50px;height:50px;color:#4e5968;font-size:21px;font-weight:800}
@@ -1287,7 +1288,7 @@ const ALIAS = {
 </script>
 <script>
 {
-const VER='2026.12.25-6';
+const VER='2026.12.25-7';
 const $=s=>document.querySelector(s), main=$('#main'), q=$('#q'), clr=$('#clr');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('danhyup_'+k))??d}catch(e){return d}};
