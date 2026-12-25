@@ -1293,6 +1293,7 @@ const ALIAS = {
 </script>
 <script>
 {
+const VER='2026.12.25-2';
 const $=s=>document.querySelector(s), main=$('#main'), q=$('#q'), clr=$('#clr');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('danhyup_'+k))??d}catch(e){return d}};
@@ -1394,18 +1395,41 @@ set:()=>`<h2>조항 글자 크기</h2><div class="seg">${[['16px','보통'],['18
 <div id="inst" class="card help"><b>앱 설치</b><p>삼성 인터넷은 주소창의 설치 아이콘, 크롬은 ⋮ → 홈 화면에 추가 → 설치, 아이폰은 사파리 공유 → 홈 화면에 추가를 누르세요.</p><div class="act" id="instb" hidden><button type="button" id="instgo">지금 설치</button></div></div>
 <details class="card help"><summary>검색 방법</summary><ul><li>단어: 정년, 연차, 경조금</li><li>조항 번호: 제20조, 20조, 20</li><li>금액·일수: 150만원, 100,000원, 30일</li></ul></details>
 <details class="card help"><summary>표시 보는 법</summary><ul><li><span class="hl">노란 바탕</span> 조항에서 중요한 부분</li><li><span class="memo">주황 글씨</span> 협약 원문이 아니라 안내로 붙인 표시</li><li>핵심 · 법령은 조합 참고용 해설이며 협약 원문이 아닙니다.</li></ul></details>
-<p class="fine">즐겨찾기와 설정은 이 휴대폰에만 저장됩니다. 분쟁 시에는 날인본 협약서가 우선합니다.</p>`,
+<p class="fine">즐겨찾기와 설정은 이 휴대폰에만 저장됩니다. 분쟁 시에는 날인본 협약서가 우선합니다.</p><p class="fine">버전 ${VER}</p>`,
 find:()=>{const s=q.value.trim(), r=find(s), hs=/^제?\s*\d{1,3}\s*조?$/.test(s)&&r.length===1?[]:terms(s);
  return r.length?`<p class="count"><b>${esc(s)}</b> 검색 결과 <b>${r.length}개</b></p>`+r.map((a,i)=>card(a,hs,!i)).join('')
  :`<div class="card none"><b>'${esc(s)}' 검색 결과가 없습니다</b><p>더 짧은 단어로 찾아보세요.</p></div>${chips(HOT)}`}
 };
-function draw(top=true){
+/* ---------- 뒤로가기 ----------
+   방문 기록 깊이: 홈 0 · 검색/조항/목차/즐겨찾기/설정 1 · 목차 안의 장 2
+   기록마다 그 화면을 담아 두고, 뒤로가기를 누르면 담아 둔 화면을 다시 그림 */
+const depth=()=>q.value.trim()?1:view==='home'?0:view==='toc'&&chap?2:1;
+const snap=d=>({danhyup:1,d,view,chap,q:q.value.trim(),y:Math.round(scrollY)});
+let moving=false, histOk=true;
+function sync(){
+  if(moving||!histOk)return;
+  try{
+    const want=depth();let have=history.state?.danhyup?history.state.d:0;
+    if(want<have){moving=true;history.go(want-have);return}
+    while(have<want){have++;history.pushState(have<want?{danhyup:1,d:have,view:'toc',chap:0,q:'',y:0}:snap(have),'')}
+    history.replaceState(snap(want),'');
+  }catch(e){histOk=false}
+}
+const keepY=()=>{if(moving||!histOk||!history.state?.danhyup)return;try{history.replaceState({...history.state,y:Math.round(scrollY)},'')}catch(e){}};
+const restore=s=>{view=V[s.view]&&s.view!=='find'?s.view:'home';chap=CHAPTERS[s.chap]?+s.chap:0;q.value=s.q||''};
+addEventListener('popstate',e=>{
+  if(moving){moving=false;sync();return}
+  const s=e.state;if(!s?.danhyup)return;
+  clearTimeout(st);restore(s);q.blur();paint();scrollTo(0,s.y||0);
+});
+try{history.scrollRestoration='manual'}catch(e){}
+function draw(top=true){if(top)keepY();paint();if(top)scrollTo(0,0);sync()}
+function paint(){
   const s=q.value.trim();clr.hidden=!q.value;
   main.innerHTML=(s?V.find:V[view])();
   document.querySelectorAll('nav button').forEach(b=>!s&&b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  if(top)scrollTo(0,0);
 }
-let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1800)};
+let st,tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1800)};
 async function copy(n){
   const a=art(n), t=`2025년 단체협약 제${n}조(${a.title})\n${plain(a.content)}`;
   try{await navigator.clipboard.writeText(t);toast(`제${n}조를 복사했습니다`)}
@@ -1426,9 +1450,11 @@ document.addEventListener('click',e=>{
   else if(d.mode){screenMode.set(d.mode);draw(false)}
   else if(b===clr){q.value='';draw();q.focus()}
 });
-let st;q.addEventListener('input',()=>{clearTimeout(st);clr.hidden=!q.value;st=setTimeout(draw,120)});
+q.addEventListener('input',()=>{clearTimeout(st);clr.hidden=!q.value;st=setTimeout(draw,120)});
 q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){clearTimeout(st);draw();q.blur()}});
-const start=d=>{d=d||{};if(V[d.view]&&d.view!=='find')view=d.view;if(CHAPTERS[d.chap])chap=d.chap;if(d.q)q.value=d.q;draw()};
+const start=d=>{let h=null;try{h=history.state}catch(e){}restore(h?.danhyup?h:d||{});paint();scrollTo(0,h?.danhyup?h.y||0:0);
+  if(!h?.danhyup)try{history.replaceState({danhyup:1,d:0,view:'home',chap:0,q:'',y:0},'')}catch(e){histOk=false}
+  sync()};
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({view,chap,q:q.value}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
@@ -1442,7 +1468,14 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;on()});
 addEventListener('appinstalled',()=>{ev=null;on()});
 new MutationObserver(on).observe(document.getElementById('main'),{childList:true});
 document.addEventListener('click',e=>{if(e.target.id==='instgo'&&ev){ev.prompt();ev=null;on()}});
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+// 새 버전: 앱을 열거나 다시 돌아올 때 확인하고, 있으면 보던 화면 그대로 바꿔 끼움
+if('serviceWorker' in navigator){
+  const W=navigator.serviceWorker;let had=!!W.controller,need=false;
+  const go=()=>{if(need&&document.activeElement?.id!=='q'){need=false;location.reload()}};
+  W.addEventListener('controllerchange',()=>{if(had){need=true;go()}had=true});
+  document.addEventListener('focusout',()=>setTimeout(go,300));
+  addEventListener('load',()=>W.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{});else go()})).catch(()=>{}));
+}
 if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){
   const p=document.createElement('div');p.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';document.body.append(p);
   const f=()=>{const c=getComputedStyle(p),full=innerHeight>=screen.height-4,R=document.documentElement.style;
