@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>단체협약</title>
-<meta name="claude:search" content="코스모신소재 노동조합 2025년 단체협약 94개 조항을 휴대폰에서 찾아보는 앱. 단어·조항번호·금액으로 검색하고, 장별 목차와 즐겨찾기로 조항을 열고, 조항 내용을 복사한다. 파란 머리 부분과 흰 카드, 하단 메뉴로 된 화면. 단협 검색, 단체협약 챗봇.">
+<meta name="claude:search" content="코스모신소재 노동조합 2025년 단체협약 94개 조항을 휴대폰에서 찾아보는 앱. 단어·조항번호·금액으로 검색하고, 분류 아이콘·장별 목차·즐겨찾기로 조항을 열고, 조항 내용을 복사한다. 파란 머리 부분과 흰 카드, 하단 메뉴로 된 화면. 단협 검색, 단체협약 챗봇.">
 <meta name="apple-mobile-web-app-title" content="단체협약">
 <meta name="application-name" content="단체협약">
 <meta name="theme-color" content="#1b64da">
@@ -71,11 +71,17 @@ main{padding-top:16px}
 h2{font-size:18px;line-height:1.35;font-weight:800;margin:24px 0 10px;letter-spacing:-.3px}
 main>h2:first-child,main>.w>h2:first-child{margin-top:4px}
 .card{background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
-.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden;gap:1px;background:var(--line)}
-.nums button{background:var(--card);display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;min-height:44px;padding:7px 9px;text-align:left;line-height:1.35;letter-spacing:-.6px}
-.nums span{font-size:14px;font-weight:600;color:var(--sub)}
-.nums b{margin-left:auto;font-size:15px;font-weight:800;color:var(--blue);white-space:nowrap}
-@media(min-width:760px){.nums{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 4px;padding:22px 8px}
+.menu button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;font-size:14.5px;font-weight:700;line-height:1.3;letter-spacing:-.4px}
+.menu svg{width:58px;height:58px;padding:14px;border:1px solid var(--line);border-radius:19px;fill:none;stroke:var(--blue);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.menu button:active svg{background:var(--bluebg)}
+.facts{margin-bottom:14px;overflow:hidden}
+.facts button{display:flex;flex-wrap:wrap;width:100%;align-items:center;gap:0 10px;min-height:50px;padding:9px 16px;text-align:left;border-top:1px solid var(--line);line-height:1.35;font-weight:700}
+.facts button:first-child{border:0}
+.facts b{margin-left:auto;font-size:18px;font-weight:900;color:var(--blue);white-space:nowrap}
+.facts small{font-size:13px;font-weight:600;color:var(--amber)}
+.sub{font-size:14.5px;font-weight:800;color:var(--mute);margin:20px 2px 8px}
+details.art{scroll-margin-top:calc(96px + var(--sat))}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{background:var(--card);box-shadow:var(--shadow);border-radius:99px;min-height:44px;padding:0 16px;font-weight:700;font-size:15px}
 .fine{font-size:13.5px;line-height:1.6;color:var(--mute);margin:18px 2px 0}
@@ -1288,13 +1294,13 @@ const ALIAS = {
 </script>
 <script>
 {
-const VER='2026.12.25-7';
+const VER='2026.12.26-1';
 const $=s=>document.querySelector(s), main=$('#main'), q=$('#q'), clr=$('#clr');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('danhyup_'+k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem('danhyup_'+k,JSON.stringify(v))}catch(e){}};
 const art=n=>ARTICLES.find(a=>a.no===n);
-let fav=load('fav',[]), size=load('size','16px'), view='home', chap=0;
+let fav=load('fav',[]), size=load('size','16px'), view='home', chap=0, cat='';
 if(!Array.isArray(fav))fav=[];
 const setSize=v=>{size=/^(16|18|21)px$/.test(v)?v:'16px';document.documentElement.style.setProperty('--fs',size)};
 setSize(size);
@@ -1360,14 +1366,29 @@ function find(s){
 }
 
 /* ---------- 화면 ---------- */
-const NUM=[['연차휴가','최대 30일',49],['정년','만 60세',20],['체력단련비','150만원',39],['반장수당(월)','20만원',39],
- ['명절귀성비','각 50만원',39],['대학 학자금','8학기',69],['전기차 구입비','300만원',73],['배우자 출산휴가','20일',52]];
+/* 홈 아이콘 메뉴: k 이름표 · t 이름 · i 그림 · f 바로 보는 금액·일수[항목, 값, 조, 안내] · a 조항 순서 */
+const run=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const CAT=[
+{k:'leave',t:'휴가',i:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',f:[['연차휴가','최대 30일',49],['배우자 출산휴가','20일',52]],a:[49,52,48,50,51,55,23]},
+{k:'pay',t:'수당',i:'<circle cx="12" cy="12" r="9"/><path d="M7 9l2.500 7L12 9l2.500 7L17 9"/>',f:[['체력단련비','150만원',39],['반장수당(월)','20만원',39],['명절귀성비','설·추석 각 50만원',39,'날인본에는 없는 항']],a:[39,47,...run(40,45)]},
+{k:'welfare',t:'경조·복지',i:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C8 7 7 3 9.500 3S12 7 12 7s0-4 2.500-4S16 7 12 7"/>',f:[['대학 학자금','8학기',69],['전기차 구입비','300만원',73]],a:[52,69,73,21,67,68,70,71,72]},
+{k:'time',t:'근로시간',i:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',f:[],a:[46,47,48,54]},
+{k:'hr',t:'인사·징계',i:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-7 8-7s8 2 8 7"/>',f:[['정년','만 60세',20]],a:[...run(18,38),53,74]},
+{k:'safety',t:'안전·건강',i:'<path d="M12 3l8 3v6c0 5-3 7-8 9-5-2-8-4-8-9V6z"/>',f:[],a:run(56,66)},
+{k:'union',t:'조합활동',i:'<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c0-4 2-6 6-6s6 2 6 6M16 14c4 0 6 2 6 6"/>',f:[],a:[...run(1,17),...run(75,94)]}];
+const catOf=k=>CAT.find(c=>c.k===k);
+function catPage(c){
+  const l=c.a.map(art), many=l.length>12;let ch=0;   // 조항이 많은 분류는 장 이름으로 나눔
+  return `<button type="button" class="back" data-v="home">‹ 홈</button><h2 style="margin-top:4px">${c.t}</h2>`
+   +(c.f.length?`<div class="card facts">${c.f.map(([s,b,n,m])=>`<button type="button" data-open="${n}"><span>${s}${m?` <small>${m}</small>`:''}</span><b>${b}</b></button>`).join('')}</div>`:'')
+   +l.map(a=>(many&&a.ch!==ch?`<p class="sub">${esc(CHAPTERS[ch=a.ch])}</p>`:'')+card(a,[],false,false)).join('');
+}
 const HOT=['경조금','연차수당','병가','징계','교대근무','휴직','작업중지권','근로시간면제','종합검진','창립일'];
 const chips=a=>`<div class="chips">${a.map(x=>`<button type="button" data-q="${x}">${x}</button>`).join('')}</div>`;
 const V={
-home:()=>`<h2>많이 찾는 기준</h2><div class="card nums">${NUM.map(([s,b,n])=>`<button type="button" data-go="${n}"><span>${s}</span><b>${b}</b></button>`).join('')}</div>
-<h2>바로 검색</h2>${chips(HOT)}
+home:()=>`<div class="card menu">${CAT.map(c=>`<button type="button" data-cat="${c.k}"><svg viewBox="0 0 24 24" aria-hidden="true">${c.i}</svg>${c.t}</button>`).join('')}<button type="button" data-v="toc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>전체</button></div>
 `,
+cat:()=>catPage(catOf(cat)),
 toc:()=>chap?`<button type="button" class="back" data-ch="0">‹ 전체 목차</button><h2 style="margin-top:4px">${esc(CHAPTERS[chap])}</h2>${ARTICLES.filter(a=>a.ch===chap).map(a=>card(a,[],false,false)).join('')}`
  :`<h2>전체 목차</h2><div class="card toc">${Object.keys(CHAPTERS).map(c=>{const l=ARTICLES.filter(a=>a.ch===+c);return `<button type="button" data-ch="${c}"><b>${esc(CHAPTERS[c])}</b><span>제${l[0].no}~${l[l.length-1].no}조</span></button>`}).join('')}</div>`,
 fav:()=>{const l=ARTICLES.filter(a=>fav.includes(a.no));return `<h2>즐겨찾기</h2>`+(l.length?l.map(a=>card(a,[],false,false)).join(''):`<div class="card none"><b>아직 담은 조항이 없습니다</b><p>조항을 열고 맨 아래 즐겨찾기를 누르면 여기에 모입니다.</p></div>`)},
@@ -1386,7 +1407,7 @@ find:()=>{const s=q.value.trim(), r=find(s), hs=/^제?\s*\d{1,3}\s*조?$/.test(s
    방문 기록 깊이: 홈 0 · 검색/조항/목차/즐겨찾기/설정 1 · 목차 안의 장 2
    기록마다 그 화면을 담아 두고, 뒤로가기를 누르면 담아 둔 화면을 다시 그림 */
 const depth=()=>q.value.trim()?1:view==='home'?0:view==='toc'&&chap?2:1;
-const snap=d=>({danhyup:1,d,view,chap,q:q.value.trim(),y:Math.round(scrollY)});
+const snap=d=>({danhyup:1,d,view,chap,cat,q:q.value.trim(),y:Math.round(scrollY)});
 let moving=false, histOk=true;
 function sync(){
   if(moving||!histOk)return;
@@ -1398,7 +1419,7 @@ function sync(){
   }catch(e){histOk=false}
 }
 const keepY=()=>{if(moving||!histOk||!history.state?.danhyup)return;try{history.replaceState({...history.state,y:Math.round(scrollY)},'')}catch(e){}};
-const restore=s=>{view=V[s.view]&&s.view!=='find'?s.view:'home';chap=CHAPTERS[s.chap]?+s.chap:0;q.value=s.q||''};
+const restore=s=>{cat=s.cat||'';view=V[s.view]&&s.view!=='find'&&(s.view!=='cat'||catOf(cat))?s.view:'home';chap=CHAPTERS[s.chap]?+s.chap:0;q.value=s.q||''};
 addEventListener('popstate',e=>{
   if(moving){moving=false;sync();return}
   const s=e.state;if(!s?.danhyup)return;
@@ -1409,7 +1430,7 @@ function draw(top=true){if(top)keepY();paint();if(top)scrollTo(0,0);sync()}
 function paint(){
   const s=q.value.trim();clr.hidden=!q.value;
   main.innerHTML=(s?V.find:V[view])();
-  document.querySelectorAll('nav button').forEach(b=>!s&&b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  document.querySelectorAll('nav button').forEach(b=>!s&&b.dataset.v===(view==='cat'?'home':view)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
 }
 let st,tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1800)};
 async function copy(n){
@@ -1423,6 +1444,8 @@ async function copy(n){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.v){view=d.v;chap=0;q.value='';draw()}
+  else if(d.cat){view='cat';cat=d.cat;q.value='';draw()}
+  else if(d.open){const a=main.querySelector(`.art[data-n="${d.open}"]`);a.open=true;a.scrollIntoView({block:'start'})}
   else if(d.q){q.value=d.q;draw()}
   else if(d.go){q.value=`제${d.go}조`;draw()}
   else if(d.ch){chap=+d.ch;draw()}
@@ -1438,7 +1461,7 @@ const start=d=>{let h=null;try{h=history.state}catch(e){}restore(h?.danhyup?h:d|
   if(!h?.danhyup)try{history.replaceState({danhyup:1,d:0,view:'home',chap:0,q:'',y:0},'')}catch(e){histOk=false}
   sync()};
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({view,chap,q:q.value}));
+hot?.snapshot?.(()=>({view,chap,cat,q:q.value}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script>
