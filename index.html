@@ -145,6 +145,10 @@ nav{position:fixed;left:0;right:0;bottom:calc(10px + var(--sab));z-index:30;marg
 nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border-radius:14px;font-size:13px;font-weight:800;color:var(--mute)}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-current=page]{color:var(--blue);background:var(--bluebg)}
+#notice{width:min(340px,calc(100% - 40px));margin:auto;border:0;border-radius:24px;padding:30px 20px 20px;background:var(--card);color:var(--ink);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+#notice::backdrop{background:rgba(10,16,28,.6)}
+#notice p{margin:0 0 24px;text-wrap:balance;font-size:25px;line-height:1.45;font-weight:900;letter-spacing:-.6px}
+#notice button{width:100%;min-height:54px;border-radius:15px;background:var(--blue);color:var(--card);font-size:18px;font-weight:800}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(98px + var(--sab));z-index:40;background:#191f28;color:#fff;font-weight:700;font-size:15px;border-radius:99px;padding:10px 20px;white-space:nowrap;box-shadow:0 0 0 1px #4e5968}
 </style>
 </head>
@@ -162,6 +166,7 @@ nav button[aria-current=page]{color:var(--blue);background:var(--bluebg)}
   <button type="button" data-v="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.500 5.100 5.600.8-4 4 .9 5.600-5-2.700-5 2.700.9-5.600-4-4 5.600-.8z"/></svg>즐겨찾기</button>
   <button type="button" data-v="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg>설정</button>
 </nav>
+<dialog id="notice" aria-label="공지"><p>성수야 다른사람에게 절대 공유 금지!!!</p><button type="button" id="noticeOk">확인</button></dialog>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -1299,7 +1304,7 @@ const ALIAS = {
 </script>
 <script>
 {
-const VER='2026.12.26-4';
+const VER='2026.12.26-5';
 const $=s=>document.querySelector(s), main=$('#main'), q=$('#q'), clr=$('#clr');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('danhyup_'+k))??d}catch(e){return d}};
@@ -1465,6 +1470,11 @@ q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){clearTimeou
 const start=d=>{let h=null;try{h=history.state}catch(e){}restore(h?.danhyup?h:d||{});paint();scrollTo(0,h?.danhyup?h.y||0:0);
   if(!h?.danhyup)try{history.replaceState({danhyup:1,d:0,view:'home',chap:0,q:'',y:0},'')}catch(e){histOk=false}
   sync()};
+/* 팝업 공지: '확인'을 누른 휴대폰에는 다시 띄우지 않음. 새 공지를 낼 때는 문구와 NOTICE 값을 함께 바꿈 */
+const NOTICE='2026-12-26', nt=$('#notice');
+nt.addEventListener('cancel',e=>e.preventDefault());
+$('#noticeOk').addEventListener('click',()=>{save('notice',NOTICE);nt.close()});
+if(load('notice','')!==NOTICE)try{nt.showModal();}catch(e){}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({view,chap,cat,q:q.value}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
